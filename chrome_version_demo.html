@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome Version Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-box h2 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .info-value {
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .version-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .version-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .version-name {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .version-number {
+            color: #666;
+            font-family: 'Courier New', monospace;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-up-to-date {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-update-available {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .status-outdated {
+            background: #ef4444;
+            color: white;
+        }
+
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .version-info {
+            flex: 1;
+        }
+
+        .version-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .version-number-large {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🌐 Browser Version Detector</h1>
+        <div id="result">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Detecting browser information...</p>
+            </div>
+        </div>
+        <button onclick="getBrowserInfo()">🔄 Refresh Info</button>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/latest-versions';
+
+        // Parse version string to comparable array [major, minor, build, patch]
+        function parseVersion(versionString) {
+            if (!versionString) return null;
+            const parts = versionString.split('.').map(n => parseInt(n) || 0);
+            return parts;
+        }
+
+        // Compare two version arrays
+        // Returns: 1 if v1 > v2, -1 if v1 < v2, 0 if equal
+        function compareVersions(v1, v2) {
+            if (!v1 || !v2) return null;
+
+            for (let i = 0; i < Math.max(v1.length, v2.length); i++) {
+                const num1 = v1[i] || 0;
+                const num2 = v2[i] || 0;
+
+                if (num1 > num2) return 1;
+                if (num1 < num2) return -1;
+            }
+            return 0;
+        }
+
+        // Get status badge HTML
+        function getStatusBadge(comparison) {
+            if (comparison === null) {
+                return '<span class="status-badge" style="background: #6b7280;">Unknown</span>';
+            } else if (comparison === 0) {
+                return '<span class="status-badge status-up-to-date">✅ Up-to-date</span>';
+            } else if (comparison < 0) {
+                return '<span class="status-badge status-update-available">⚠️ Update Available</span>';
+            } else {
+                return '<span class="status-badge" style="background: #6b7280;">🔮 Newer than official</span>';
+            }
+        }
+
+        async function fetchLatestVersions() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error('Backend server not responding');
+                }
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching latest versions:', error);
+                return null;
+            }
+        }
+
+        async function getBrowserInfo() {
+            const resultDiv = document.getElementById('result');
+
+            // Show loading state
+            resultDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Detecting browser information...</p>
+                </div>
+            `;
+
+            // Check if the API is available
+            if (!navigator.userAgentData) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h2>❌ API Not Supported</h2>
+                        <p>The User-Agent Client Hints API is not available in your browser.</p>
+                        <p>This API is currently only supported in Chromium-based browsers (Chrome, Edge, Opera, etc.)</p>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                // Request high entropy values
+                const ua = await navigator.userAgentData.getHighEntropyValues([
+                    'architecture',
+                    'model',
+                    'platform',
+                    'platformVersion',
+                    'fullVersionList',
+                    'bitness',
+                    'uaFullVersion'
+                ]);
+
+                // Get basic info (low entropy)
+                const brands = navigator.userAgentData.brands;
+                const mobile = navigator.userAgentData.mobile;
+
+                // Filter out GREASE entries (brands containing "not")
+                const filteredVersionList = ua.fullVersionList
+                    ? ua.fullVersionList.filter(item =>
+                        !item.brand.toLowerCase().includes('not')
+                    )
+                    : [];
+
+                // Fetch latest versions from backend
+                const latestVersions = await fetchLatestVersions();
+
+                // Find detected Chrome and Edge versions
+                let detectedChrome = null;
+                let detectedEdge = null;
+                let chromeBrandName = null;  // Track which brand (Chrome or Chromium)
+
+                // First, check if Edge is present
+                filteredVersionList.forEach(item => {
+                    if (item.brand.toLowerCase().includes('edge')) {
+                        detectedEdge = item.version;
+                    }
+                });
+
+                // Then detect Chrome (but NOT if Edge is present)
+                filteredVersionList.forEach(item => {
+                    // Check for Google Chrome first (more specific)
+                    if (item.brand.toLowerCase().includes('chrome') &&
+                        !item.brand.toLowerCase().includes('chromium')) {
+                        detectedChrome = item.version;
+                        chromeBrandName = item.brand;
+                    }
+                    // If no Chrome found and NO Edge detected, use Chromium as Chrome version
+                    else if (!detectedChrome && !detectedEdge && item.brand.toLowerCase().includes('chromium')) {
+                        detectedChrome = item.version;
+                        chromeBrandName = item.brand;
+                    }
+                });
+
+                // Build the result HTML - showing Full Version List
+                let html = `
+                    <div class="info-box">
+                        <h2>📋 Detected Browser Versions</h2>
+                        <div class="version-list">
+                `;
+
+                if (filteredVersionList.length > 0) {
+                    filteredVersionList.forEach(item => {
+                        html += `
+                            <div class="version-item">
+                                <span class="version-name">${item.brand}:</span>
+                                <span class="version-number">${item.version}</span>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html += '<p>No version list available</p>';
+                }
+
+                html += '</div></div>';
+
+                // Add latest versions comparison section
+                if (latestVersions && (latestVersions.chrome || latestVersions.edge)) {
+                    html += `
+                        <div class="info-box">
+                            <h2>🔍 Version Comparison</h2>
+                    `;
+
+                    // Chrome comparison
+                    if (latestVersions.chrome && detectedChrome) {
+                        const chromeComparison = compareVersions(
+                            parseVersion(detectedChrome),
+                            parseVersion(latestVersions.chrome)
+                        );
+
+                        html += `
+                            <div class="comparison-row">
+                                <div class="version-info">
+                                    <div class="version-label">${chromeBrandName || 'Google Chrome'}</div>
+                                    <div class="version-number-large">Your Version: ${detectedChrome}</div>
+                                    <div class="version-number-large">Latest Chrome: ${latestVersions.chrome}</div>
+                                </div>
+                                <div>
+                                    ${getStatusBadge(chromeComparison)}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // Edge comparison
+                    if (latestVersions.edge && detectedEdge) {
+                        const edgeComparison = compareVersions(
+                            parseVersion(detectedEdge),
+                            parseVersion(latestVersions.edge)
+                        );
+
+                        html += `
+                            <div class="comparison-row">
+                                <div class="version-info">
+                                    <div class="version-label">Microsoft Edge</div>
+                                    <div class="version-number-large">Your Version: ${detectedEdge}</div>
+                                    <div class="version-number-large">Latest: ${latestVersions.edge}</div>
+                                </div>
+                                <div>
+                                    ${getStatusBadge(edgeComparison)}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // Show latest versions even if not detected
+                    if (!detectedChrome && latestVersions.chrome) {
+                        html += `
+                            <div class="comparison-row">
+                                <div class="version-info">
+                                    <div class="version-label">Google Chrome (Latest)</div>
+                                    <div class="version-number-large">${latestVersions.chrome}</div>
+                                </div>
+                                <div>
+                                    <span class="status-badge" style="background: #6b7280;">Not Detected</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    if (!detectedEdge && latestVersions.edge) {
+                        html += `
+                            <div class="comparison-row">
+                                <div class="version-info">
+                                    <div class="version-label">Microsoft Edge (Latest)</div>
+                                    <div class="version-number-large">${latestVersions.edge}</div>
+                                </div>
+                                <div>
+                                    <span class="status-badge" style="background: #6b7280;">Not Detected</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    html += '</div>';
+                } else {
+                    // Show error if backend is not available
+                    html += `
+                        <div class="info-box" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                            <h2>⚠️ Backend Server Not Running</h2>
+                            <p style="margin: 10px 0;">Cannot fetch latest versions. Please start the backend server:</p>
+                            <code style="display: block; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; margin-top: 10px;">
+                                pip install -r requirements.txt<br>
+                                python version_server.py
+                            </code>
+                        </div>
+                    `;
+                }
+
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h2>❌ Error</h2>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Run on page load
+        getBrowserInfo();
+    </script>
+</body>
+
+</html>
